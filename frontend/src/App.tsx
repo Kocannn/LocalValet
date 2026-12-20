@@ -10,7 +10,7 @@
 
 import { BrowserRouter, Routes, Route } from 'react-router-dom';
 import { RootLayout } from '@/layouts';
-import { HomePage, ProjectsPage, ServicesPage, SettingsPage } from '@/pages';
+import { HomePage, ProjectsPage, PhpManagerPage, ServicesPage, SettingsPage } from '@/pages';
 
 function App() {
   return (
@@ -20,6 +20,7 @@ function App() {
           <Route path="/" element={<HomePage />} />
           <Route path="/services" element={<ServicesPage />} />
           <Route path="/projects" element={<ProjectsPage />} />
+          <Route path="/php" element={<PhpManagerPage />} />
           <Route path="/settings" element={<SettingsPage />} />
         </Route>
       </Routes>

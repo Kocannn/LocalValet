@@ -4,12 +4,15 @@ import (
 	projectdomain "LocalValet/internal/domain/project"
 	servicedomain "LocalValet/internal/domain/service"
 	servicemonitor "LocalValet/internal/infrastructure/monitor"
+	"LocalValet/internal/infrastructure/registry"
 	terminalinfra "LocalValet/internal/infrastructure/terminal"
 	"LocalValet/internal/platform"
 	projectplatform "LocalValet/internal/platform/linux/project"
 	sslplatform "LocalValet/internal/platform/linux/ssl"
 	vhostplatform "LocalValet/internal/platform/linux/vhost"
 	dnsplatform "LocalValet/internal/platform/linux/dns"
+	phpmyadminusecase "LocalValet/internal/usecase/phpmyadmin"
+	phpusecase "LocalValet/internal/usecase/php"
 	projectusecase "LocalValet/internal/usecase/project"
 	serviceusecase "LocalValet/internal/usecase/service"
 	sslusecase "LocalValet/internal/usecase/ssl"
@@ -36,6 +39,8 @@ type App struct {
 	sslUC             *sslusecase.UseCase
 	vhostUC           *vhostusecase.UseCase
 	projectUC         *projectusecase.UseCase
+	phpUC             *phpusecase.UseCase
+	phpmyadminUC      *phpmyadminusecase.UseCase
 	hostsManager      *dnsplatform.HostsManager
 	servicesToMonitor []string
 	monitor           *servicemonitor.ServiceMonitor
@@ -47,7 +52,7 @@ type LogMessage = serviceusecase.LogMessage
 
 // NewApp creates a new App application struct.
 func NewApp() *App {
-	configs := servicedomain.DefaultConfigs()
+	configs := registry.LoadConfigs("runtime/services")
 	manager := platform.NewServiceManager()
 
 	sslManager := sslplatform.NewCAManager()
@@ -69,6 +74,8 @@ func NewApp() *App {
 		sslUC:          sslUC,
 		vhostUC:        vhostUC,
 		projectUC:      projectUC,
+		phpUC:          phpusecase.New("runtime/linux/php"),
+		phpmyadminUC:   phpmyadminusecase.New("runtime/phpmyadmin"),
 		hostsManager:   hostsManager,
 	}
 }
@@ -153,6 +160,15 @@ func (a *App) ToggleService(serviceName string, shouldStart bool) LogMessage {
 	return msg
 }
 
+// RestartService stops and starts a service.
+func (a *App) RestartService(serviceName string) LogMessage {
+	msg := a.serviceUC.RestartService(serviceName)
+	if a.emitter != nil {
+		a.emitter.Emit("service:log", msg)
+	}
+	return msg
+}
+
 
 // GetServiceVersions returns available versions for a service
 func (a *App) GetServiceVersions(serviceName string) []string {
@@ -187,6 +203,52 @@ func (a *App) GetAllRuntimeServices() []servicedomain.RuntimeServiceInfo {
 // OpenContextTerminal launches a new terminal window with runtime-injected environment.
 func (a *App) OpenContextTerminal(projectDir string) LogMessage {
 	return LogMessage(a.terminalUC.OpenContextTerminal(projectDir, ""))
+}
+
+// InstallPHP installs a PHP version via the OS package manager.
+func (a *App) InstallPHP(version string) LogMessage {
+	return LogMessage(a.phpUC.InstallPHP(version))
+}
+
+// UninstallPHP removes a PHP version from the local runtime directory.
+func (a *App) UninstallPHP(version string, affectedProjects []string) LogMessage {
+	return LogMessage(a.phpUC.UninstallPHP(version, affectedProjects))
+}
+
+// ListPHPExtensions returns extensions configured in php.ini for a PHP version.
+func (a *App) ListPHPExtensions(version string) ([]phpusecase.Extension, error) {
+	return a.phpUC.ListExtensions(version)
+}
+
+// TogglePHPExtension enables or disables an extension in php.ini.
+func (a *App) TogglePHPExtension(version, ext string, enable bool) LogMessage {
+	return LogMessage(a.phpUC.ToggleExtension(version, ext, enable))
+}
+
+// GetPHPConfig returns key-value settings from php.ini.
+func (a *App) GetPHPConfig(version string) (map[string]string, error) {
+	return a.phpUC.GetConfig(version)
+}
+
+// SetPHPConfig updates a key-value setting in php.ini.
+func (a *App) SetPHPConfig(version, key, value string) LogMessage {
+	return LogMessage(a.phpUC.SetConfig(version, key, value))
+}
+
+// StartPhpMyAdmin starts the local phpMyAdmin server and returns its URL.
+func (a *App) StartPhpMyAdmin() (string, error) {
+	mysqlPort := a.serviceManager.GetAllocatedPort("mysql")
+	return a.phpmyadminUC.Start("php", mysqlPort)
+}
+
+// StopPhpMyAdmin stops the local phpMyAdmin server.
+func (a *App) StopPhpMyAdmin() error {
+	return a.phpmyadminUC.Stop()
+}
+
+// GetPhpMyAdminStatus returns whether phpMyAdmin is running and its URL.
+func (a *App) GetPhpMyAdminStatus() (bool, string) {
+	return a.phpmyadminUC.Status()
 }
 
 // -------------------------------------------------------------

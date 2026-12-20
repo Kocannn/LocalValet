@@ -1,0 +1,13 @@
+name: postgresql
+display_name: PostgreSQL
+category: Database
+active_version: "16"
+default_port: 5432
+health_check:
+  type: tcp
+  host: 127.0.0.1
+  port: 5432
+versions:
+  - version: "16"
+    binary: runtime/linux/postgresql/16/bin/postgres
+    working_dir: runtime/linux/postgresql/16
