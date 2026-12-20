@@ -4,7 +4,10 @@ set -euo pipefail
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$ROOT_DIR"
 
-echo "==> [1/3] Go tests (domain, infrastructure, usecase, platform subpackages, root)"
+echo "==> [1/3] Frontend typecheck & build"
+npm --prefix frontend run build
+
+echo "==> [2/3] Go tests (domain, infrastructure, usecase, platform subpackages, root)"
 go test -timeout 30s \
   . \
   ./internal/domain/... \
@@ -14,9 +17,6 @@ go test -timeout 30s \
   ./internal/platform/linux/project \
   ./internal/platform/linux/ssl \
   ./internal/platform/linux/vhost
-
-echo "==> [2/3] Frontend typecheck & build"
-npm --prefix frontend run build
 
 echo "==> [3/3] Wails production build"
 wails build -tags webkit2_41
