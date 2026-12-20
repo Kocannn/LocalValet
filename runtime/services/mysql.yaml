@@ -1,0 +1,16 @@
+name: mysql
+display_name: MySQL
+category: Database
+active_version: "12.2.2"
+default_port: 3306
+health_check:
+  type: tcp
+  host: 127.0.0.1
+  port: 3306
+versions:
+  - version: "12.2.2"
+    binary: runtime/linux/mysql/12.2.2/bin/mariadbd
+    working_dir: runtime/linux/mysql/12.2.2
+  - version: "8.0"
+    binary: runtime/linux/mysql/8.0/bin/mysqld
+    working_dir: runtime/linux/mysql/8.0

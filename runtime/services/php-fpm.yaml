@@ -1,0 +1,28 @@
+name: php-fpm
+display_name: PHP-FPM
+category: Runtime
+active_version: "8.4"
+default_port: 9074
+configurable: true
+config_files:
+  - path: etc/php.ini
+    type: ini
+  - path: etc/php-fpm.conf
+    type: conf
+health_check:
+  type: tcp
+  host: 127.0.0.1
+  port: 9074
+versions:
+  - version: "8.4"
+    binary: runtime/linux/php/8.4/sbin/php-fpm
+    args: ["--nodaemonize", "--fpm-config", "runtime/linux/php/8.4/etc/php-fpm.conf"]
+    working_dir: runtime/linux/php/8.4
+  - version: "8.3"
+    binary: runtime/linux/php/8.3/sbin/php-fpm
+    args: ["--nodaemonize", "--fpm-config", "runtime/linux/php/8.3/etc/php-fpm.conf"]
+    working_dir: runtime/linux/php/8.3
+  - version: "8.2"
+    binary: runtime/linux/php/8.2/sbin/php-fpm
+    args: ["--nodaemonize", "--fpm-config", "runtime/linux/php/8.2/etc/php-fpm.conf"]
+    working_dir: runtime/linux/php/8.2

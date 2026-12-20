@@ -1,0 +1,16 @@
+name: apache
+display_name: Apache
+category: Web
+active_version: "2.4"
+default_port: 8080
+dependencies:
+  - php-fpm
+health_check:
+  type: http
+  host: 127.0.0.1
+  port: 8080
+versions:
+  - version: "2.4"
+    binary: runtime/linux/apache/2.4/bin/httpd
+    args: ["-DFOREGROUND"]
+    working_dir: runtime/linux/apache/2.4

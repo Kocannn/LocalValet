@@ -1,0 +1,16 @@
+name: nginx
+display_name: Nginx
+category: Web
+active_version: "1.26"
+default_port: 8080
+dependencies:
+  - php-fpm
+health_check:
+  type: http
+  host: 127.0.0.1
+  port: 8080
+versions:
+  - version: "1.26"
+    binary: runtime/linux/nginx/1.26/sbin/nginx
+    args: ["-g", "daemon off;"]
+    working_dir: runtime/linux/nginx/1.26

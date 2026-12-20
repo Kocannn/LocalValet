@@ -1,6 +1,7 @@
 package terminal
 
 import (
+	projectdomain "LocalValet/internal/domain/project"
 	"encoding/json"
 	"fmt"
 	"os"
@@ -92,6 +93,38 @@ func (m *Manager) Launch(options terminaldomain.LaunchOptions) (terminaldomain.L
 	}
 
 	workDir := resolveWorkDir(options.ProjectDir)
+	if projCfg, err := projectdomain.LoadProjectConfig(workDir); err == nil {
+		if projCfg.PHPVersion != "" {
+			if svc, ok := cfg.Services["php-fpm"]; ok {
+				svc.ActiveVersion = projCfg.PHPVersion
+				cfg.Services["php-fpm"] = svc
+			}
+		}
+		if projCfg.NodeVersion != "" {
+			if svc, ok := cfg.Services["node"]; ok {
+				svc.ActiveVersion = projCfg.NodeVersion
+				cfg.Services["node"] = svc
+			}
+		}
+		paths, envMap := buildInjectedEnv(baseDir, cfg)
+		if len(projCfg.PathPrepend) > 0 {
+			paths = append(append([]string(nil), projCfg.PathPrepend...), paths...)
+		}
+		for k, v := range projCfg.Env {
+			envMap[k] = v
+		}
+		preferred := strings.TrimSpace(options.PreferredTerminal)
+		versions := activeVersions(cfg)
+		appEnv := buildAppEnvironment(baseDir, workDir, paths, envMap)
+		switch runtime.GOOS {
+		case "linux":
+			return launchLinux(preferred, workDir, baseDir, paths, appEnv, versions)
+		case "windows":
+			return launchWindows(preferred, workDir, baseDir, paths, appEnv, versions)
+		default:
+			return terminaldomain.LaunchResult{}, fmt.Errorf("unsupported OS: %s", runtime.GOOS)
+		}
+	}
 	paths, envMap := buildInjectedEnv(baseDir, cfg)
 	preferred := strings.TrimSpace(options.PreferredTerminal)
 	versions := activeVersions(cfg)

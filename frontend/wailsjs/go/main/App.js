@@ -34,6 +34,14 @@ export function GetAvailableServices() {
   return window['go']['main']['App']['GetAvailableServices']();
 }
 
+export function GetPHPConfig(arg1) {
+  return window['go']['main']['App']['GetPHPConfig'](arg1);
+}
+
+export function GetPhpMyAdminStatus() {
+  return window['go']['main']['App']['GetPhpMyAdminStatus']();
+}
+
 export function GetProjectRoots() {
   return window['go']['main']['App']['GetProjectRoots']();
 }
@@ -58,8 +66,16 @@ export function Greet(arg1) {
   return window['go']['main']['App']['Greet'](arg1);
 }
 
+export function InstallPHP(arg1) {
+  return window['go']['main']['App']['InstallPHP'](arg1);
+}
+
 export function IsRootCATrusted() {
   return window['go']['main']['App']['IsRootCATrusted']();
+}
+
+export function ListPHPExtensions(arg1) {
+  return window['go']['main']['App']['ListPHPExtensions'](arg1);
 }
 
 export function OpenContextTerminal(arg1) {
@@ -78,16 +94,32 @@ export function RemoveProjectRoot(arg1) {
   return window['go']['main']['App']['RemoveProjectRoot'](arg1);
 }
 
+export function RestartService(arg1) {
+  return window['go']['main']['App']['RestartService'](arg1);
+}
+
 export function ScanProjects() {
   return window['go']['main']['App']['ScanProjects']();
+}
+
+export function SetPHPConfig(arg1, arg2, arg3) {
+  return window['go']['main']['App']['SetPHPConfig'](arg1, arg2, arg3);
 }
 
 export function SetServiceVersion(arg1, arg2) {
   return window['go']['main']['App']['SetServiceVersion'](arg1, arg2);
 }
 
+export function StartPhpMyAdmin() {
+  return window['go']['main']['App']['StartPhpMyAdmin']();
+}
+
 export function StartService(arg1) {
   return window['go']['main']['App']['StartService'](arg1);
+}
+
+export function StopPhpMyAdmin() {
+  return window['go']['main']['App']['StopPhpMyAdmin']();
 }
 
 export function StopService(arg1) {
@@ -96,6 +128,10 @@ export function StopService(arg1) {
 
 export function SyncHostsDomains() {
   return window['go']['main']['App']['SyncHostsDomains']();
+}
+
+export function TogglePHPExtension(arg1, arg2, arg3) {
+  return window['go']['main']['App']['TogglePHPExtension'](arg1, arg2, arg3);
 }
 
 export function ToggleProjectVHost(arg1, arg2) {
@@ -108,4 +144,8 @@ export function ToggleService(arg1, arg2) {
 
 export function TrustRootCA() {
   return window['go']['main']['App']['TrustRootCA']();
+}
+
+export function UninstallPHP(arg1, arg2) {
+  return window['go']['main']['App']['UninstallPHP'](arg1, arg2);
 }

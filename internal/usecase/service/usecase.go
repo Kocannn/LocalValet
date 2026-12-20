@@ -162,6 +162,14 @@ func (u *UseCase) ToggleService(serviceName string, shouldStart bool) LogMessage
 	return u.StopService(serviceName)
 }
 
+func (u *UseCase) RestartService(serviceName string) LogMessage {
+	stopMsg := u.StopService(serviceName)
+	if stopMsg.Level == "error" {
+		return stopMsg
+	}
+	return u.StartService(serviceName)
+}
+
 func (u *UseCase) GetServiceVersions(serviceName string) []string {
 	versions, err := u.manager.GetAvailableVersions(serviceName)
 	if err != nil {
