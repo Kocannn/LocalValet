@@ -3,7 +3,7 @@ package main
 import (
 	projectdomain "LocalValet/internal/domain/project"
 	servicedomain "LocalValet/internal/domain/service"
-	"LocalValet/internal/infrastructure/events"
+	servicemonitor "LocalValet/internal/infrastructure/monitor"
 	terminalinfra "LocalValet/internal/infrastructure/terminal"
 	"LocalValet/internal/platform"
 	projectplatform "LocalValet/internal/platform/linux/project"
@@ -113,7 +113,7 @@ func (a *App) Greet(name string) string {
 
 // GetServiceStatus returns status for a single service
 func (a *App) GetServiceStatus(serviceName string) servicedomain.Status {
-	return a.controller.GetServiceStatus(serviceName)
+	return a.serviceUC.GetServiceStatus(serviceName)
 }
 
 // CheckServiceHealth returns health status for a single service
@@ -167,7 +167,7 @@ func (a *App) GetServiceVersions(serviceName string) []string {
 
 // GetActiveServiceVersion returns active runtime version for a service.
 func (a *App) GetActiveServiceVersion(serviceName string) string {
-	return a.controller.GetActiveServiceVersion(serviceName)
+	return a.serviceUC.GetActiveServiceVersion(serviceName)
 }
 
 // SetServiceVersion updates active runtime version for a service.
@@ -186,7 +186,7 @@ func (a *App) GetAllRuntimeServices() []servicedomain.RuntimeServiceInfo {
 
 // OpenContextTerminal launches a new terminal window with runtime-injected environment.
 func (a *App) OpenContextTerminal(projectDir string) LogMessage {
-	return a.controller.OpenContextTerminal(projectDir)
+	return LogMessage(a.terminalUC.OpenContextTerminal(projectDir, ""))
 }
 
 // -------------------------------------------------------------

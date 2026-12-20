@@ -7,12 +7,12 @@ import (
 
 // CheckSudoAccess checks if the user has sudo access
 func (a *App) CheckSudoAccess() bool {
-	return a.controller.CheckSudoAccess()
+	return a.systemUC.CheckSudoAccess()
 }
 
 // GetSystemInfo returns system information
 func (a *App) GetSystemInfo() map[string]string {
-	return a.controller.GetSystemInfo()
+	return a.systemUC.GetSystemInfo()
 }
 
 // GetServiceCommand returns the appropriate service command for the OS
